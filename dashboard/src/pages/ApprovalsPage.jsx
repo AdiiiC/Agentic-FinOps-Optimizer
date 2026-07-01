@@ -6,14 +6,17 @@ export default function ApprovalsPage() {
   const [recs, setRecs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState(null);
+  const [error, setError] = useState(null);
 
   const fetchPending = async () => {
     setLoading(true);
+    setError(null);
     try {
       const { data } = await getRecommendations(true);
       setRecs(data);
-    } catch {
+    } catch (err) {
       setRecs([]);
+      setError(err.response?.data?.detail || err.message);
     } finally {
       setLoading(false);
     }
@@ -23,11 +26,12 @@ export default function ApprovalsPage() {
 
   const handleAction = async (id, approved) => {
     setActionLoading(id);
+    setError(null);
     try {
       await approveRecommendation(id, approved);
       setRecs((prev) => prev.filter((r) => r.id !== id));
-    } catch {
-      // silently fail
+    } catch (err) {
+      setError(err.response?.data?.detail || err.message);
     } finally {
       setActionLoading(null);
     }
@@ -36,9 +40,18 @@ export default function ApprovalsPage() {
   return (
     <div className="animate-fade-in">
       <div className="page-header">
-        <h2>✅ Approval Queue</h2>
+        <h2 style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <CheckCircle2 size={22} color="var(--accent)" />
+          Approval Queue
+        </h2>
         <p>Review and approve/reject optimization actions before execution</p>
       </div>
+
+      {error && (
+        <div className="card" style={{ borderColor: 'rgba(213, 96, 79, 0.3)', marginBottom: 16 }}>
+          <p style={{ color: 'var(--accent-red)' }}>Error: {error}</p>
+        </div>
+      )}
 
       {loading && <div className="loading-spinner">Loading pending approvals...</div>}
 
@@ -46,7 +59,7 @@ export default function ApprovalsPage() {
         <div className="card">
           <div className="empty-state">
             <Shield size={48} />
-            <p>No pending approvals — all clear!</p>
+            <p>No pending approvals. The queue is clear.</p>
           </div>
         </div>
       )}

@@ -24,25 +24,32 @@ export default function ForecastPage() {
   };
 
   // Generate mock chart data for visualization
-  const chartData = result ? Array.from({ length: horizon }, (_, i) => ({
-    day: `Day ${i + 1}`,
-    projected: result.daily_average + (Math.random() - 0.5) * result.daily_average * 0.3,
-    upper: result.confidence_interval[1] / horizon + (Math.random() - 0.5) * 20,
-    lower: result.confidence_interval[0] / horizon + (Math.random() - 0.5) * 20,
-  })) : [];
+  const hasForecast =
+    result && !result.error && Array.isArray(result.confidence_interval);
+  const chartData = hasForecast
+    ? Array.from({ length: horizon }, (_, i) => ({
+        day: `Day ${i + 1}`,
+        projected: result.daily_average + (Math.random() - 0.5) * result.daily_average * 0.3,
+        upper: result.confidence_interval[1] / horizon + (Math.random() - 0.5) * 20,
+        lower: result.confidence_interval[0] / horizon + (Math.random() - 0.5) * 20,
+      }))
+    : [];
 
   return (
     <div className="animate-fade-in">
       <div className="page-header">
-        <h2>📈 Spend Forecast</h2>
+        <h2 style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <TrendingUp size={22} color="var(--accent)" />
+          Spend Forecast
+        </h2>
         <p>Predict future cloud costs using Prophet time-series models</p>
       </div>
 
       <div className="card" style={{ marginBottom: 24 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 16 }}>
-          <Calendar size={18} color="var(--accent-cyan)" />
+          <Calendar size={18} color="var(--accent)" />
           <label style={{ color: 'var(--text-secondary)', fontSize: 14 }}>
-            Forecast horizon: <strong style={{ color: 'var(--accent-blue)' }}>{horizon} days</strong>
+            Forecast horizon: <strong style={{ color: 'var(--accent-strong)' }}>{horizon} days</strong>
           </label>
         </div>
         <input
@@ -54,7 +61,7 @@ export default function ForecastPage() {
           style={{
             width: '100%',
             marginBottom: 20,
-            accentColor: 'var(--accent-blue)',
+            accentColor: 'var(--accent)',
           }}
         />
         <button className="btn btn-primary" onClick={runForecast} disabled={loading}>
@@ -92,12 +99,12 @@ export default function ForecastPage() {
               <AreaChart data={chartData}>
                 <defs>
                   <linearGradient id="gradientFill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#4f8cff" stopOpacity={0.4} />
-                    <stop offset="100%" stopColor="#4f8cff" stopOpacity={0} />
+                    <stop offset="0%" stopColor="#34b27b" stopOpacity={0.28} />
+                    <stop offset="100%" stopColor="#34b27b" stopOpacity={0} />
                   </linearGradient>
                   <linearGradient id="gradientUpper" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#a855f7" stopOpacity={0.2} />
-                    <stop offset="100%" stopColor="#a855f7" stopOpacity={0} />
+                    <stop offset="0%" stopColor="#5b8ac0" stopOpacity={0.16} />
+                    <stop offset="100%" stopColor="#5b8ac0" stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
@@ -115,7 +122,7 @@ export default function ForecastPage() {
                 <Area
                   type="monotone"
                   dataKey="upper"
-                  stroke="#a855f7"
+                  stroke="#5b8ac0"
                   strokeWidth={1}
                   fill="url(#gradientUpper)"
                   strokeDasharray="4 4"
@@ -123,41 +130,50 @@ export default function ForecastPage() {
                 <Area
                   type="monotone"
                   dataKey="projected"
-                  stroke="#4f8cff"
+                  stroke="#34b27b"
                   strokeWidth={2}
                   fill="url(#gradientFill)"
                 />
                 <Area
                   type="monotone"
                   dataKey="lower"
-                  stroke="#10b981"
+                  stroke="#7e93a6"
                   strokeWidth={1}
                   fill="none"
                   strokeDasharray="4 4"
                 />
                 <ReferenceLine
                   y={result.daily_average}
-                  stroke="#f59e0b"
+                  stroke="#d9a441"
                   strokeDasharray="6 3"
-                  label={{ value: 'Avg', fill: '#f59e0b', fontSize: 11 }}
+                  label={{ value: 'Avg', fill: '#d9a441', fontSize: 11 }}
                 />
               </AreaChart>
             </ResponsiveContainer>
-            <div style={{ display: 'flex', gap: 24, marginTop: 12, fontSize: 12 }}>
-              <span style={{ color: '#4f8cff' }}>━━ Projected</span>
-              <span style={{ color: '#a855f7' }}>┈┈ Upper bound</span>
-              <span style={{ color: '#10b981' }}>┈┈ Lower bound</span>
-              <span style={{ color: '#f59e0b' }}>┈┈ Average</span>
+            <div style={{ display: 'flex', gap: 20, marginTop: 12, fontSize: 12, color: 'var(--text-secondary)' }}>
+              <LegendSwatch color="#34b27b" label="Projected" />
+              <LegendSwatch color="#5b8ac0" label="Upper bound" />
+              <LegendSwatch color="#7e93a6" label="Lower bound" />
+              <LegendSwatch color="#d9a441" label="Average" />
             </div>
           </div>
         </>
       )}
 
       {result?.error && (
-        <div className="card" style={{ borderColor: 'rgba(239, 68, 68, 0.3)' }}>
+        <div className="card" style={{ borderColor: 'rgba(213, 96, 79, 0.3)' }}>
           <p style={{ color: 'var(--accent-red)' }}>Error: {result.error}</p>
         </div>
       )}
     </div>
+  );
+}
+
+function LegendSwatch({ color, label }) {
+  return (
+    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+      <span style={{ width: 10, height: 2, background: color, display: 'inline-block' }} />
+      {label}
+    </span>
   );
 }

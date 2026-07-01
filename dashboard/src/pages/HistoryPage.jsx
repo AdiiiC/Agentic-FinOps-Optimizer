@@ -9,14 +9,17 @@ import { getHistory } from '../api/client';
 export default function HistoryPage() {
   const [runs, setRuns] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
   const fetchHistory = async () => {
     setLoading(true);
+    setError(null);
     try {
       const { data } = await getHistory();
       setRuns(data);
-    } catch {
+    } catch (err) {
       setRuns([]);
+      setError(err.response?.data?.detail || err.message);
     } finally {
       setLoading(false);
     }
@@ -35,7 +38,10 @@ export default function HistoryPage() {
     <div className="animate-fade-in">
       <div className="page-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
         <div>
-          <h2>📜 Agent Run History</h2>
+          <h2 style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <History size={22} color="var(--accent)" />
+            Agent Run History
+          </h2>
           <p>Track all past optimization cycles and their outcomes</p>
         </div>
         <button className="btn btn-outline" onClick={fetchHistory}>
@@ -44,13 +50,19 @@ export default function HistoryPage() {
         </button>
       </div>
 
+      {error && (
+        <div className="card" style={{ borderColor: 'rgba(213, 96, 79, 0.3)', marginBottom: 16 }}>
+          <p style={{ color: 'var(--accent-red)' }}>Error: {error}</p>
+        </div>
+      )}
+
       {loading && <div className="loading-spinner">Loading history...</div>}
 
       {!loading && runs.length === 0 && (
         <div className="card">
           <div className="empty-state">
             <History size={48} />
-            <p>No agent runs recorded yet. Run an analysis to get started!</p>
+            <p>No agent runs recorded yet. Run an analysis to populate this view.</p>
           </div>
         </div>
       )}
@@ -74,24 +86,24 @@ export default function HistoryPage() {
               <Line
                 type="monotone"
                 dataKey="savings"
-                stroke="#10b981"
+                stroke="#34b27b"
                 strokeWidth={2}
-                dot={{ fill: '#10b981', r: 5 }}
-                activeDot={{ r: 7, fill: '#4f8cff' }}
+                dot={{ fill: '#34b27b', r: 4 }}
+                activeDot={{ r: 6, fill: '#46c98f' }}
               />
               <Line
                 type="monotone"
                 dataKey="anomalies"
-                stroke="#ef4444"
+                stroke="#d5604f"
                 strokeWidth={1}
                 strokeDasharray="4 4"
-                dot={{ fill: '#ef4444', r: 3 }}
+                dot={{ fill: '#d5604f', r: 3 }}
               />
             </LineChart>
           </ResponsiveContainer>
-          <div style={{ display: 'flex', gap: 24, marginTop: 12, fontSize: 12 }}>
-            <span style={{ color: '#10b981' }}>━━ Savings ($)</span>
-            <span style={{ color: '#ef4444' }}>┈┈ Anomalies</span>
+          <div style={{ display: 'flex', gap: 20, marginTop: 12, fontSize: 12, color: 'var(--text-secondary)' }}>
+            <LegendSwatch color="#34b27b" label="Savings ($)" />
+            <LegendSwatch color="#d5604f" label="Anomalies" />
           </div>
         </div>
       )}
@@ -156,3 +168,12 @@ const tdStyle = {
   padding: '12px 16px',
   color: 'var(--text-secondary)',
 };
+
+function LegendSwatch({ color, label }) {
+  return (
+    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+      <span style={{ width: 10, height: 2, background: color, display: 'inline-block' }} />
+      {label}
+    </span>
+  );
+}

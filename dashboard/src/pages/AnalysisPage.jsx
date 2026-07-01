@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Play, AlertTriangle, Target, DollarSign } from 'lucide-react';
+import { Play, AlertTriangle, Target, DollarSign, BarChart3 } from 'lucide-react';
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
   ResponsiveContainer, Cell, PieChart, Pie, Legend
@@ -7,10 +7,10 @@ import {
 import { analyzeCoasts } from '../api/client';
 
 const SEVERITY_COLORS = {
-  critical: '#ef4444',
-  high: '#f59e0b',
-  medium: '#4f8cff',
-  low: '#10b981',
+  critical: '#d5604f',
+  high: '#d9a441',
+  medium: '#5b8ac0',
+  low: '#34b27b',
 };
 
 export default function AnalysisPage() {
@@ -45,12 +45,15 @@ export default function AnalysisPage() {
     return acc;
   }, []) || [];
 
-  const PIE_COLORS = ['#4f8cff', '#a855f7', '#ec4899', '#10b981', '#f59e0b', '#06b6d4'];
+  const PIE_COLORS = ['#34b27b', '#5b8ac0', '#d9a441', '#d5604f', '#7e93a6', '#46c98f'];
 
   return (
     <div className="animate-fade-in">
       <div className="page-header">
-        <h2>📊 Cost Analysis</h2>
+        <h2 style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <BarChart3 size={22} color="var(--accent)" />
+          Cost Analysis
+        </h2>
         <p>Run the full Observe → Diagnose → Recommend agent pipeline</p>
       </div>
 
